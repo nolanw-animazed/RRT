@@ -96,13 +96,13 @@ public class RestockGUI {
 		JButton runReportsButton = new JButton("<html>Run Reports.</html>");
 		
 		//Used to call RC to run the Reports.
-		runReportsButton.addActionListener(e -> {
+		runReportsButton.addActionListener(_ -> {
 			rc.runTheReports(restockLocation);
 		});
 		
 		//Used to Collect the Orders Export for all Locations
 		JButton allLocationsButton = new JButton("<html>Add Orders Export for All Locations</html>");
-		allLocationsButton.addActionListener(e -> {
+		allLocationsButton.addActionListener(_ -> {
 			boolean found = pickFileForOrdersData();
 			if(found) {
 				//allLocations.setText("<html> All Locations data added.</html>");
@@ -160,7 +160,7 @@ public class RestockGUI {
 		}
 		JComboBox<String> dropdownBox = new JComboBox<>(choices);
 		
-		dropdownBox.addActionListener(e -> {
+		dropdownBox.addActionListener(_ -> {
 			restockLocation = (String) dropdownBox.getSelectedItem();
 			selectedLocation.setText("<html>" + restockLocation + " Selected.</html>");
 		});

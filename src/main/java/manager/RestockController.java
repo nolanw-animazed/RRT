@@ -266,7 +266,7 @@ public class RestockController {
 		//Create all the Headers in each output File along with Initializing their lists
 		for(int i = 0; i < locationNames.size(); i++) {
 			List<String[]> data = new ArrayList<String[]>();
-			String[] headerForRestockOutput = new String[7];
+			String[] headerForRestockOutput = new String[8];
 			String locationName = locationNames.get(i);
 			headerForRestockOutput[0] = "Item Name";
 			headerForRestockOutput[1] = "Variant";
@@ -275,6 +275,7 @@ public class RestockController {
 			headerForRestockOutput[4] = "# Sold";
 			headerForRestockOutput[5] = locationName;
 			headerForRestockOutput[6] = restockLocation;
+			headerForRestockOutput[7] = "# incoming";
 			
 			data.add(headerForRestockOutput);
 			restockOutputData.put(locationName, data);
@@ -598,16 +599,24 @@ public class RestockController {
 				if(locationName.equals(restockLocation)) {
 					continue;
 				}
+				
 			}
 			
 			//Grab the output list for the location
 			List<String[]> outputListBasedOfLocation = outputData.get(locationName);
 			//Pull out the Header before sorting the list
 			String[] header = outputListBasedOfLocation.removeFirst();
-			//Sort the list around the SKU location on the Restock
-			outputListBasedOfLocation.sort(Comparator.comparing(array -> array[2]));
+			
+			if(nameOfReport.equals("RestockReport")) {
+				sortOutBlindAndGundam(outputListBasedOfLocation);
+			} else {
+				//Sort the list around the SKU location on the Restock
+				outputListBasedOfLocation.sort(Comparator.comparing(array -> array[2]));
+			}
+			
 			//Reinsert the Header
 			outputListBasedOfLocation.addFirst(header);
+			
 			//Create a File Output Path, and create all the folders for it
 			String outputFilePath = dateLength + "/" + nameOfReport + "/" + locationName;
 			Path path = Paths.get(outputFilePath);
@@ -623,6 +632,32 @@ public class RestockController {
 			RestockIO.writeFileCSVData(outputListBasedOfLocation, outputFileName + ".csv");
 			prepareWorkbookDataForExport(outputListBasedOfLocation, outputFileName + ".xlsx");
 		}
+	}
+
+	private void sortOutBlindAndGundam(List<String[]> outputListBasedOfLocation) {
+		List<String[]> blindBoxList = new ArrayList<String[]>();
+		List<String[]> gundamList = new ArrayList<String[]>();
+		List<String[]> everythingElseList = new ArrayList<String[]>();
+		
+		for(int i = 0; i < outputListBasedOfLocation.size(); i++) {
+			String sku = outputListBasedOfLocation.get(i)[2];
+			if(sku.toLowerCase().contains("blind")) {
+				blindBoxList.add(outputListBasedOfLocation.get(i));
+			} else if(sku.toLowerCase().contains("gundam")){
+				gundamList.add(outputListBasedOfLocation.get(i));
+			} else {
+				everythingElseList.add(outputListBasedOfLocation.get(i));
+			}
+		}
+		blindBoxList.sort(Comparator.comparing(array -> array[0]));
+		gundamList.sort(Comparator.comparing(array -> array[0]));
+		everythingElseList.sort(Comparator.comparing(array -> array[0]));
+		
+		outputListBasedOfLocation.clear();
+		
+		outputListBasedOfLocation.addAll(blindBoxList);
+		outputListBasedOfLocation.addAll(everythingElseList);
+		outputListBasedOfLocation.addAll(gundamList);
 	}
 
 	/**

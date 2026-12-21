@@ -116,12 +116,13 @@ public class InventoryItem {
 			return null;
 		}
 		//String[] For Reporting
-		String[] data = new String[7];
+		String[] data = new String[8];
 		data[0] = title;
 		data[1] = variant;
 		data[2] = sku;
 		data[5] = Integer.toString(availableStockData.get(restockTo));
 		data[6] = Integer.toString(fromCount);
+		data[7] = Integer.toString(incomingStockData.get(restockTo));
 		return data;
 	}
 	
